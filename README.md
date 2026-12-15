@@ -1,273 +1,306 @@
 # ⚡ AI Defect Analysis System
-### RAG-Powered Multi-Agent Architecture for Autonomous Software Defect Triage, Duplicate Detection, Root Cause Diagnosis & Remediation
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google%20Gemini-2.5%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector%20Store-FF6F61?style=for-the-badge)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
-![Embeddings](https://img.shields.io/badge/Sentence--Transformers-all--MiniLM--L6--v2-green?style=for-the-badge)
+### A RAG-Powered Multi-Agent System for Intelligent Software Bug Investigation
 
----
+An AI-powered software defect investigation system that analyzes bug reports, examines technical logs, retrieves similar historical defects, and generates structured root-cause assessments and remediation recommendations.
 
-## 📌 Executive Overview
-
-Modern software development teams receive hundreds of bug reports, stack traces, and crash logs daily across repositories and issue trackers. Manual triage, duplicate identification, root cause investigation, and remediation planning are slow, expensive, and heavily reliant on tribal knowledge.
-
-The **AI Defect Analysis System** is an enterprise-grade, autonomous software defect analysis platform powered by **Retrieval-Augmented Generation (RAG)** and a **5-Agent Sequential LLM Orchestrator**. 
-
-By indexing **4,125 real-world historical defect vectors** across major open-source ecosystems (**Apache Bugzilla, Eclipse Issue Tracker, Mozilla Bugzilla**), the system correlates live bug reports with historical evidence and technical stack traces to produce an executive-ready defect diagnosis in seconds.
+The system combines **Retrieval-Augmented Generation (RAG)** with a **five-agent sequential architecture** to support software defect triage and investigation.
 
 ---
 
-## 🌟 Key Architecture & Capabilities
+## 📌 Overview
 
-### 📚 1. Balanced RAG Knowledge Base
-- **Vector Collection**: `historical_defects_balanced` stored in persistent **ChromaDB**.
-- **Dataset Corpora**: 2,000 Apache chunks, 2,000 Eclipse chunks, 125 Mozilla chunks (**4,125 total vectors**).
-- **Dense Vector Space**: **384-Dimensional** embeddings generated via `sentence-transformers/all-MiniLM-L6-v2`.
-- **Distance Metric**: Normalized **Cosine Similarity**.
-- **Chunking Strategy**: 2,000-character sliding windows with 300-character overlap preserving context integrity.
+Software development teams regularly deal with bug reports, application failures, exceptions, and stack traces. Manually classifying defects, finding similar historical issues, identifying potential root causes, and planning corrective actions can be time-consuming.
 
-### 🤖 2. Autonomous 5-Agent Pipeline
-1. **🏷️ Triage Agent**: Categorizes defect type (*Application Crash, UI Freeze, Data Corruption*), evaluates severity (*CRITICAL, HIGH, MEDIUM, LOW*), assigns priority (*P1, P2, P3*), assesses reproducibility, and outlines business impact.
-2. **🔎 Duplicate Detection Agent**: Queries ChromaDB vector space for top-k candidates, cross-references multi-attribute metadata (*Title, Product, Component, Status, Resolution*), and determines duplicate status (*DUPLICATE, RELATED DEFECT, NEW ISSUE*), avoiding false-positive matches.
-3. **🧾 Log Analysis Agent**: Parses raw unformatted stack traces, exceptions, class paths, and line numbers (*e.g., `java.lang.NullPointerException` at `AuthenticationService.java:142`*). Strictly separates observed evidence from hypotheses with zero hallucination.
-4. **🎯 Root Cause Agent**: Correlates evidence from Triage, Log Analysis, Duplicate Candidates, and RAG retrieval using an evidence priority hierarchy (*Log Traces > Bug Description > RAG Similarity*) to output a confirmed or likely technical root cause.
-5. **🛠️ Remediation Agent**: Formulates defensive code safeguards (*obeying strict Source Code Limitation rules without inventing synthetic exception classes*), multi-level testing strategies (*unit, integration, regression*), CI/CD static analysis guardrails, and logging/monitoring rules.
+The AI Defect Analysis System aims to streamline this investigation process through specialized AI agents and historical defect retrieval.
 
-### 💻 3. Enterprise Streamlit Web Dashboard
-- **Glassmorphism UI**: Styled with modern Google Fonts (`Outfit` + `Inter`), ambient glow headers, and KPI metric cards.
-- **1-Click Presets**: Pre-loaded demonstration presets (*NullPointerException, UI Freeze, Connection Pool Timeout*) for 1-click recruiter/reviewer evaluation.
-- **Visual Architecture Flowchart**: Embedded pipeline execution flowchart.
-- **Dedicated RAG Explorer**: `🔬 RAG Evidence` tab displaying candidate metadata tables and raw vector text snippets.
-- **Executive Summary Banner**: `🎯 DEFECT ANALYSIS EXECUTIVE SUMMARY` top card with color-coded status pill badges.
-- **Report Exporter**: 1-click JSON report exporter for CI/CD or ticket system integration.
+Users can submit a bug description along with optional technical logs or stack traces. The system processes the submission through a sequence of agents and presents the findings through an interactive Streamlit dashboard.
 
----
+## ✨ Key Features
 
-## 📐 Multi-Agent System Architecture
+- **Automated Defect Triage:** Classifies defects by category, severity, priority, affected component, and potential impact.
+- **Duplicate Detection:** Retrieves and evaluates similar historical defects to identify possible duplicates and related issues.
+- **Technical Log Analysis:** Examines error messages, exceptions, stack traces, file names, and line numbers when available.
+- **Root Cause Investigation:** Correlates findings from multiple agents and historical evidence to identify confirmed, likely, or potential causes.
+- **Remediation Recommendations:** Suggests corrective actions, testing strategies, and regression-prevention measures.
+- **RAG-Based Historical Retrieval:** Uses semantic search to retrieve relevant historical software defects.
+- **Interactive Dashboard:** Provides a Streamlit interface for submitting bugs, viewing analysis results, and exploring historical evidence.
+- **Report Export:** Allows users to download the generated analysis report in JSON format.
 
-```text
-                               ┌─────────────────────────────┐
-                               │   User Defect Submission    │
-                               │  (Bug Text + Error Logs)    │
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │  RAG Knowledge Retrieval    │
-                               │  (ChromaDB: 4,125 Vectors)  │
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │     1. TRIAGE AGENT         │
-                               │ Category, Severity, Scope   │
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │ 2. DUPLICATE DETECTION AGENT│
-                               │ Cosine Match & Metadata     │
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │   3. LOG ANALYSIS AGENT     │
-                               │ Stack Trace & Exception Line│
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │    4. ROOT CAUSE AGENT      │
-                               │  Multi-Evidence Correlation │
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │    5. REMEDIATION AGENT     │
-                               │ Action Plan & Test Strategy │
-                               └──────────────┬──────────────┘
-                                              │
-                                              ▼
-                               ┌─────────────────────────────┐
-                               │  Executive Report Dashboard │
-                               │  (Streamlit / JSON Export)  │
-                               └─────────────────────────────┘
-```
-## 📸 Application Screenshots
-<img width="1918" height="1144" alt="image" src="https://github.com/user-attachments/assets/9e9148f1-7f1f-4978-90dd-5d519e54b4b5" />
-<img width="1917" height="1144" alt="image" src="https://github.com/user-attachments/assets/30b8fb76-cbf2-4923-b798-f2d66c3e53f4" />
-<img width="1917" height="1140" alt="image" src="https://github.com/user-attachments/assets/d3c3ac03-efe0-462a-96b3-74ad35bb8555" />
-<img width="1918" height="1135" alt="image" src="https://github.com/user-attachments/assets/6505a6bd-49cf-4c68-a907-568849e62711" />
+## 🏗️ System Architecture
 
+The application follows a sequential multi-agent workflow supported by a RAG knowledge base.
 
----
+### Agent Workflow
 
-## 📁 Repository Folder Structure
+| Stage | Agent | Responsibility |
+|---|---|---|
+| 1 | Triage Agent | Evaluates defect category, severity, priority, impact, and missing information. |
+| 2 | Duplicate Detection Agent | Compares the submitted defect with retrieved historical candidates. |
+| 3 | Log Analysis Agent | Extracts technical evidence from logs and stack traces. |
+| 4 | Root Cause Agent | Correlates findings to assess the most plausible root cause. |
+| 5 | Remediation Agent | Generates corrective recommendations and testing strategies. |
+
+### Processing Flow
+
+1. User submits a bug description and optional technical evidence.
+2. The RAG module retrieves relevant historical defects from ChromaDB.
+3. The five agents execute sequentially through the orchestrator.
+4. Findings are passed between agents for further analysis.
+5. The final results are displayed in the Streamlit dashboard.
+6. The user can download the structured analysis report.
+
+## 🔍 Retrieval-Augmented Generation (RAG)
+
+The system uses historical software defect information to provide additional context during investigation.
+
+**Knowledge Base Configuration**
+
+| Component | Implementation |
+|---|---|
+| Vector Database | ChromaDB |
+| Collection | `historical_defects_balanced` |
+| Embedding Model | `all-MiniLM-L6-v2` |
+| Embedding Dimensions | 384 |
+| Similarity Metric | Cosine Similarity |
+| Retrieval | Top-K semantic search |
+| Configured Sources | Apache Bugzilla, Eclipse Issue Tracker, Mozilla Bugzilla |
+
+The configured knowledge base is described in the application as containing **4,125 vectors** across the three sources.
+
+Retrieved defects provide supporting evidence. Semantic similarity alone is not treated as proof that two defects have the same root cause.
+
+## 🖥️ Application Interface
+
+The Streamlit dashboard provides:
+
+- Bug description and observed-behaviour input.
+- Optional technical logs and stack-trace input.
+- Sample bug presets for demonstrations.
+- Support for uploading TXT, LOG, JSON, and CSV attachments.
+- Multi-agent execution and progress display.
+- Separate result sections for RAG evidence and all five agents.
+- JSON report preview and download.
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Large Language Model | Google Gemini (`gemini-3.5-flash-lite`) |
+| AI Architecture | Multi-Agent Sequential Orchestration |
+| Retrieval Technique | Retrieval-Augmented Generation (RAG) |
+| Vector Database | ChromaDB |
+| Embeddings | Sentence Transformers, `all-MiniLM-L6-v2` |
+| Web Framework | Streamlit |
+| Data Processing | Pandas, NumPy |
+| Environment Management | Python-dotenv |
+| Testing | Python unittest-based test modules |
+
+## 📂 Project Structure
 
 ```text
 AI-Defect-Analysis-System/
-├── .env                                         # Environment configuration (GEMINI_API_KEY)
-├── LICENSE                                      # MIT Software License
-├── README.md                                    # Project documentation & execution guide
-├── requirements.txt                             # Python dependencies
-├── sample_bug.log                               # Sample stack trace log file
 │
-├── agents/                                      # Specialized Multi-Agent System Modules
-│   ├── __init__.py
-│   ├── agent_orchestrator.py                    # 5-Agent Sequential Orchestrator Engine
-│   ├── triage_agent.py                          # Triage & Severity Classification Agent
-│   ├── duplicate_detection_agent.py             # Duplicate Candidate & Similarity Agent
-│   ├── log_analysis_agent.py                    # Log Parser & Stack Trace Analysis Agent
-│   ├── root_cause_agent.py                      # Multi-Source Root Cause Correlation Agent
-│   └── remediation_agent.py                     # Remediation & Action Plan Agent
+├── agents/
+│   ├── agent_orchestrator.py
+│   ├── triage_agent.py
+│   ├── duplicate_detection_agent.py
+│   ├── log_analysis_agent.py
+│   ├── root_cause_agent.py
+│   └── remediation_agent.py
 │
-├── app/                                         # Streamlit Enterprise Web Dashboard
-│   ├── __init__.py
-│   ├── main.py                                  # CLI / Entry point module
-│   └── streamlit_app.py                         # Full Streamlit Web UI Implementation
+├── app/
+│   ├── main.py
+│   └── streamlit_app.py
 │
-├── llm/                                         # Gemini LLM Integration Layer
-│   ├── __init__.py
-│   ├── gemini_utils.py                          # Rate-Limit (429) Retry & Backoff Helper
-│   ├── defect_analyzer.py                      # Standalone LLM Analyzer
-│   └── test_gemini.py                           # Gemini API Connection Verification
+├── data/
+│   ├── historical/
+│   └── submissions/
 │
-├── knowledge_base/                              # RAG Pipeline & Vector DB Generation
+├── docs/
+│   ├── AI-DEFECT-ANALYSIS-SYSTEM.docx
+│   ├── System Architecture.png
+│   └── dataset_sources.md
+│
+├── knowledge_base/
 │   ├── rag/
-│   │   ├── __init__.py
-│   │   ├── retriever.py                         # ChromaDB Vector Retriever Module
-│   │   └── context_builder.py                   # RAG Context Formatter
-│   ├── standardize_apache.py                    # Apache Bugzilla Dataset Normalizer
-│   ├── standardize_eclipse.py                   # Eclipse Issue Tracker Normalizer
-│   ├── standardize_mozilla.py                   # Mozilla Bugzilla Normalizer
-│   ├── combine_datasets.py                      # Unified Dataset Combiner
-│   ├── clean_dataset.py                         # Data Cleaning & Deduplication Script
-│   ├── create_balanced_dataset.py               # Balanced Dataset Sampler (Apache, Eclipse, Mozilla)
-│   ├── create_balanced_chunks.py                # 2000-char Sliding Window Chunking Script
-│   ├── generate_balanced_embeddings.py          # SentenceTransformer Vector Embedder
-│   ├── build_balanced_vector_database.py        # ChromaDB Vector Store Builder Script
-│   └── balanced_semantic_search.py              # Vector DB Retrieval Test Script
+│   │   ├── context_builder.py
+│   │   └── retriever.py
+│   ├── clean_dataset.py
+│   ├── combine_datasets.py
+│   ├── create_balanced_dataset.py
+│   ├── create_balanced_chunks.py
+│   ├── generate_balanced_embeddings.py
+│   ├── build_balanced_vector_database.py
+│   └── ...
 │
-├── data/                                        # Datasets & Vector Storage
-│   ├── historical/                              # Standardized Raw Defect Datasets
-│   ├── processed/
-│   │   ├── chunks/                              # JSONL Chunks (balanced_bug_chunks.jsonl)
-│   │   └── embeddings/                          # JSONL Embeddings (balanced_bug_embeddings.jsonl)
-│   └── vector_db/                               # ChromaDB Store (historical_defects_balanced)
+├── llm/
+│   ├── defect_analyzer.py
+│   ├── gemini_utils.py
+│   └── test_gemini.py
 │
-├── docs/                                        # Documentation & Specifications
-│   ├── AI-DEFECT-ANALYSIS-SYSTEM.docx           # Complete Technical & System Architecture Document
-│   └── dataset_sources.md                       # Dataset Provenance & Data Schema Guide
+├── tests/
+│   ├── test_agent_orchestrator.py
+│   ├── test_triage_agent.py
+│   ├── test_duplicate_detection.py
+│   ├── test_log_analysis_stacktrace.py
+│   ├── test_log_analysis_no_logs.py
+│   ├── test_root_cause_agent.py
+│   ├── test_remediation_agent.py
+│   └── test_rag_retrieval.py
 │
-└── tests/                                       # Comprehensive Test Suite
-    ├── test_agent_orchestrator.py               # 5-Agent End-to-End Orchestration Test
-    ├── test_triage_agent.py                     # Triage Agent Test
-    ├── test_duplicate_detection.py              # Duplicate Detection Agent Test
-    ├── test_log_analysis_no_logs.py             # Log Analysis (No-Logs Scenario Test)
-    ├── test_log_analysis_stacktrace.py          # Log Analysis (Stack-Trace Test)
-    ├── test_root_cause_agent.py                 # Root Cause Agent Test
-    ├── test_remediation_agent.py                # Remediation Agent Test
-    ├── test_defect_analyzer.py                  # Standalone LLM Analyzer Test
-    └── test_rag_retrieval.py                    # RAG Retrieval Integration Test
+├── .gitignore
+├── requirements.txt
+├── sample_bug.log
+├── README.md
+└── LICENSE
 ```
 
----
-
-## 🚀 Quickstart Guide
+## 🚀 Getting Started
 
 ### 1. Prerequisites
-- **Python 3.10+** (Tested on Python 3.13)
-- **Google Gemini API Key** (Free Tier or Pay-as-you-go key from [Google AI Studio](https://aistudio.google.com/))
 
-### 2. Environment Setup & Installation
-Clone the repository and set up a Python virtual environment:
+- Python 3.10 or later.
+- Git.
+- Google Gemini API key.
+- Internet connection for API access and initial model downloads.
+
+### 2. Clone the Repository
 
 ```bash
-# Clone repository
-git clone https://github.com/RakeshBabuGajula/AI-Defect-Analysis-System.git
-cd AI-Defect-Analysis-System
+git clone https://github.com/charmithaa60-glitch/AI-Defect-Analysis-System.git
 
-# Create virtual environment
+cd AI-Defect-Analysis-System
+```
+
+### 3. Create a Virtual Environment
+
+**Windows PowerShell**
+
+```powershell
 python -m venv venv
 
-# Activate environment (Windows PowerShell)
 .\venv\Scripts\Activate.ps1
-# Activate environment (Linux/macOS)
-source venv/bin/activate
+```
 
-# Install dependencies
+**Linux / macOS**
+
+```bash
+python -m venv venv
+
+source venv/bin/activate
+```
+
+### 4. Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+
 pip install -r requirements.txt
 ```
 
-### 3. API Key Configuration
-Create a `.env` file in the root directory and add your Gemini API Key:
+### 5. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Add your Gemini API key:
 
 ```env
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY_HERE
+GEMINI_API_KEY=your_gemini_api_key
 ```
 
-### 4. Build Vector Knowledge Base (Optional / Pre-Built)
-If rebuilding the ChromaDB vector database from raw datasets:
+Replace the placeholder with your own API key.
 
-```bash
-# Set PYTHONPATH and execute vector database build
+**Important:** Never upload your `.env` file or expose your API key in source code.
+
+### 6. Prepare the RAG Knowledge Base
+
+The application expects a persistent ChromaDB collection named:
+
+```text
+historical_defects_balanced
+```
+
+The repository contains scripts for dataset preparation, chunk creation, embedding generation, and vector database construction.
+
+The vector database builder expects the generated file:
+
+```text
+data/processed/embeddings/balanced_bug_embeddings.jsonl
+```
+
+Run the knowledge-base preparation workflow using the required source datasets and generated intermediate files before building the vector database.
+
+To build the persistent ChromaDB collection once the embedding file is available:
+
+```powershell
 $env:PYTHONPATH="."
+
 python knowledge_base/build_balanced_vector_database.py
 ```
 
-### 5. Launch Streamlit Web Application
-Run the Streamlit web dashboard locally:
+**Note:** Generated embeddings, processed datasets, and the persistent vector database are not included in this repository. The RAG retrieval module requires the collection to exist before it can retrieve historical defects. Refer to `docs/dataset_sources.md` for dataset information.
+
+### 7. Run the Application
+
+From the project root:
 
 ```bash
 python -m streamlit run app/streamlit_app.py
 ```
-Open your browser at `http://localhost:8501`.
 
----
+Open the application in your browser:
 
-## 🧪 Verification & Testing
+```text
+http://localhost:8501
+```
 
-Run the automated test suite to verify agent functionality:
+## 🧪 Testing
+
+Set the Python module search path:
+
+**Windows PowerShell**
+
+```powershell
+$env:PYTHONPATH="."
+```
+
+Run the test modules:
 
 ```bash
-# Set PYTHONPATH for local module resolution (Windows PowerShell)
-$env:PYTHONPATH="."
-
-# Linux / macOS:
-# export PYTHONPATH="."
-
-# Run complete 5-Agent Orchestrator Test
 python tests/test_agent_orchestrator.py
 
-# Run individual agent & system tests
 python tests/test_triage_agent.py
+
 python tests/test_duplicate_detection.py
+
 python tests/test_log_analysis_stacktrace.py
+
 python tests/test_log_analysis_no_logs.py
+
 python tests/test_root_cause_agent.py
+
 python tests/test_remediation_agent.py
+
 python tests/test_defect_analyzer.py
+
 python tests/test_rag_retrieval.py
 ```
 
----
+Some tests may require a configured Gemini API key and an available RAG knowledge base.
 
-## 🛠️ Technology Stack
+## 🔐 Responsible Analysis
 
-| Component | Technology / Library | Purpose |
-| :--- | :--- | :--- |
-| **Language** | Python 3.10+ | Core Backend Logic & Agent Framework |
-| **LLM Core** | Google Gemini 2.5 Flash | Autonomous Agent Reasoning Engine |
-| **Vector DB** | ChromaDB (Persistent) | Vector Store for Defect Embeddings |
-| **Embedding Model** | `all-MiniLM-L6-v2` | 384D Dense Vector Space Embeddings |
-| **Web UI** | Streamlit | Executive Glassmorphic Web Dashboard |
-| **Data Processing** | Pandas, NumPy | Dataset Formatting & Metric Aggregation |
-| **Environment** | Python-Dotenv | Secure Secret Management |
+The system is designed to distinguish observed technical evidence from AI-generated hypotheses.
 
----
+- Historical similarity does not establish duplicate status.
+- Root-cause conclusions depend on the quality of available evidence.
+- Missing logs and technical details are identified where applicable.
+- Remediation suggestions should be reviewed and validated by developers before implementation.
+
+The system assists software defect investigation; its AI-generated assessments are not guaranteed diagnoses or automatic code fixes.
 
 ## 📄 License
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+This project is distributed under the MIT License. See the [LICENSE](LICENSE) file for details.
