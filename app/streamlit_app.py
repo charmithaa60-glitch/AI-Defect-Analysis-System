@@ -271,8 +271,8 @@ col1, col2, col3, col4 = st.columns(4)
 with col1:
     st.markdown("""
     <div class="metric-card">
-        <div class="metric-value">4,125</div>
-        <div class="metric-label">RAG Knowledge Vectors</div>
+        <div class="metric-value">RAG Enabled</div>
+        <div class="metric-label">Historical Defect Retrieval</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -312,14 +312,11 @@ with st.sidebar:
     st.header("⚙️ System Architecture")
     
     st.markdown("""
-    **📚 RAG Vector Knowledge Base**
+    **RAG Vector Knowledge Base**
     - Collection: `historical_defects_balanced`
-    - Apache Bugzilla (2,000 vectors)
-    - Eclipse Issue Tracker (2,000 vectors)
-    - Mozilla Bugzilla (125 vectors)
-    - Total: **4,125 Vectors**
+    - Retrieval: Semantic Vector Search
     - Distance Metric: `Cosine`
-    - Model: `all-MiniLM-L6-v2`
+    - Embedding Model: `all-MiniLM-L6-v2`
     
     ---
     
@@ -434,7 +431,7 @@ if analyze_btn:
     status_text = st.empty()
     
     try:
-        status_text.info("🔍 Step 1/5: Querying RAG ChromaDB Knowledge Base & Executing Triage...")
+        status_text.info("Step 1/5: Analyzing defect report with Triage Agent...")
         progress_bar.progress(15)
         
         start_time = time.time()
@@ -481,43 +478,47 @@ if analyze_btn:
         # =====================================================
         # STEP 3: AGENT PIPELINE VISUALIZATION
         # =====================================================
-        
-        with st.expander("🌐 View Multi-Agent Architecture & Pipeline Flow", expanded=False):
-            st.code("""
-                    DEFECT ANALYSIS PIPELINE
 
-        ┌───────────────┐
-        │ Bug Submitted │
-        └───────┬───────┘
-                ↓
-        ┌───────────────┐
-        │ RAG Retrieval │ (ChromaDB: 4,125 Balanced Vectors)
-        └───────┬───────┘
-                ↓
-        ┌───────────────┐
-        │ Triage Agent  │ (Category, Severity, Priority & Scope)
-        └───────┬───────┘
-                ↓
-     ┌──────────────────────┐
-     │ Duplicate Detection  │ (Candidate Ranking & Cosine Match)
-     └──────────┬───────────┘
-                ↓
-        ┌───────────────┐
-        │ Log Analysis  │ (Stack Trace & Exception Line Parser)
-        └───────┬───────┘
-                ↓
-        ┌───────────────┐
-        │ Root Cause    │ (Multi-Evidence Correlation Engine)
-        └───────┬───────┘
-                ↓
-        ┌───────────────┐
-        │ Remediation   │ (Corrective Action & Testing Plan)
-        └───────┬───────┘
-                ↓
-        ┌────────────────┐
-        │ Final Report   │
-        └────────────────┘
-""", language="text")
+        with st.expander("View Multi-Agent Pipeline Architecture"):
+            st.code("""
+Defect Report Submission
+          |
+          v
+    +-------------+
+    | Triage      |
+    | Agent       |
+    +-------------+
+          |
+          v
+    +----------------------+
+    | Duplicate Detection  |
+    | Agent                |
+    |                      |
+    | RAG Retrieval        |
+    | (ChromaDB)           |
+    +----------------------+
+          |
+          v
+    +-------------+
+    | Log Analysis|
+    | Agent       |
+    +-------------+
+          |
+          v
+    +-------------+
+    | Root Cause  |
+    | Agent       |
+    +-------------+
+          |
+          v
+    +-------------+
+    | Remediation |
+    | Agent       |
+    +-------------+
+          |
+          v
+     Final Report
+            """, language="text")
 
         st.markdown("## 📊 Detailed Analysis Breakdown")
         
