@@ -1,4 +1,5 @@
 from pathlib import Path
+import time
 
 import chromadb
 from sentence_transformers import SentenceTransformer
@@ -48,148 +49,76 @@ _collection = _client.get_collection(
 # RETRIEVE SIMILAR DEFECTS
 # =========================================================
 
-def retrieve_similar_bugs(
-    query,
-    top_k=5
-):
-
-    """
-    Retrieve historically similar software defects.
-
-    Parameters
-    ----------
-    query : str
-        New bug description.
-
-    top_k : int
-        Number of historical defects to retrieve.
-
-    Returns
-    -------
-    list
-        Structured historical defect results.
-    """
-
+def retrieve_similar_bugs(query, top_k=5):
 
     if not query or not query.strip():
-
         return []
 
+    total_start = time.perf_counter()
 
-    # -----------------------------------------------------
-    # Generate query embedding
-    # -----------------------------------------------------
+    # Generate embedding
+    start = time.perf_counter()
 
     query_embedding = _model.encode(
         query,
         normalize_embeddings=True
     )
 
-
-    # -----------------------------------------------------
-    # Semantic search
-    # -----------------------------------------------------
-
-    results = _collection.query(
-
-        query_embeddings=[
-            query_embedding.tolist()
-        ],
-
-        n_results=top_k
-
+    print(
+        f"[RAG Timing] Embedding generation: "
+        f"{time.perf_counter() - start:.2f}s"
     )
 
+    # ChromaDB search
+    start = time.perf_counter()
+
+    results = _collection.query(
+        query_embeddings=[query_embedding.tolist()],
+        n_results=top_k
+    )
+
+    print(
+        f"[RAG Timing] ChromaDB query: "
+        f"{time.perf_counter() - start:.2f}s"
+    )
+
+    # Structure results
+    start = time.perf_counter()
 
     documents = results["documents"][0]
-
     metadatas = results["metadatas"][0]
-
     distances = results["distances"][0]
-
-
-    # -----------------------------------------------------
-    # Structure results
-    # -----------------------------------------------------
 
     retrieved_bugs = []
 
-
-    for rank, (
-        document,
-        metadata,
-        distance
-    ) in enumerate(
-        zip(
-            documents,
-            metadatas,
-            distances
-        ),
+    for rank, (document, metadata, distance) in enumerate(
+        zip(documents, metadatas, distances),
         start=1
     ):
 
-        similarity = 1 - distance
-
-
         retrieved_bugs.append({
-
             "rank": rank,
-
-            "bug_id":
-                metadata.get(
-                    "bug_id"
-                ),
-
-            "source":
-                metadata.get(
-                    "source"
-                ),
-
-            "title":
-                metadata.get(
-                    "title"
-                ),
-
-            "product":
-                metadata.get(
-                    "product"
-                ),
-
-            "component":
-                metadata.get(
-                    "component"
-                ),
-
-            "severity":
-                metadata.get(
-                    "severity"
-                ),
-
-            "priority":
-                metadata.get(
-                    "priority"
-                ),
-
-            "status":
-                metadata.get(
-                    "status"
-                ),
-
-            "resolution":
-                metadata.get(
-                    "resolution"
-                ),
-
-            "similarity":
-                round(
-                    similarity,
-                    4
-                ),
-
-            "text":
-                document
-
+            "bug_id": metadata.get("bug_id"),
+            "source": metadata.get("source"),
+            "title": metadata.get("title"),
+            "product": metadata.get("product"),
+            "component": metadata.get("component"),
+            "severity": metadata.get("severity"),
+            "priority": metadata.get("priority"),
+            "status": metadata.get("status"),
+            "resolution": metadata.get("resolution"),
+            "similarity": round(1 - distance, 4),
+            "text": document
         })
 
+    print(
+        f"[RAG Timing] Result formatting: "
+        f"{time.perf_counter() - start:.2f}s"
+    )
+
+    print(
+        f"[RAG Timing] Total retrieval: "
+        f"{time.perf_counter() - total_start:.2f}s"
+    )
 
     return retrieved_bugs

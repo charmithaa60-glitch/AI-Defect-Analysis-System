@@ -195,84 +195,22 @@ TRIAGE CONFIDENCE
 # TRIAGE FUNCTION
 # =========================================================
 
+
+
 def triage_bug(bug_description, top_k=5):
-
-    """
-    Perform initial AI-powered defect triage.
-
-    Pipeline:
-
-    Bug Report
-       |
-       v
-    Optional RAG Retrieval
-       |
-       v
-    Historical Evidence
-       |
-       v
-    Gemini
-       |
-       v
-    Triage Assessment
-    """
 
     if not bug_description or not bug_description.strip():
         raise ValueError("Bug description cannot be empty.")
 
-    # -----------------------------------------------------
-    # STEP 1: OPTIONAL HISTORICAL RETRIEVAL
-    # -----------------------------------------------------
-
-    print("Triage Agent: retrieving historical defects...")
-
-    historical_bugs = []
-    rag_context = (
-        "Historical defect database unavailable. "
-        "No historical evidence was retrieved."
-    )
-
-    try:
-        from knowledge_base.rag.retriever import retrieve_similar_bugs
-        from knowledge_base.rag.context_builder import build_rag_context
-
-        historical_bugs = retrieve_similar_bugs(
-            bug_description,
-            top_k=top_k
-        )
-
-        rag_context = build_rag_context(
-            bug_description,
-            historical_bugs
-        )
-
-        print("Triage Agent: historical evidence retrieved.")
-
-    except Exception as e:
-        print(f"Historical retrieval unavailable: {e}")
-
-    # -----------------------------------------------------
-    # STEP 2: BUILD PROMPT
-    # -----------------------------------------------------
-
     prompt = f"""
 {TRIAGE_INSTRUCTION}
 
-============================================================
-CURRENT BUG REPORT
-============================================================
-
+CURRENT BUG REPORT:
 {bug_description}
 
-============================================================
-HISTORICAL RAG EVIDENCE
-============================================================
-
-{rag_context}
-
-============================================================
-END EVIDENCE
-============================================================
+HISTORICAL RAG EVIDENCE:
+No historical evidence retrieved by the triage agent.
+Historical comparisons will be handled by the duplicate detection agent.
 
 Perform the initial defect triage.
 
@@ -283,25 +221,15 @@ Focus on classification, severity, priority, impact,
 and what should happen next.
 """
 
-    # -----------------------------------------------------
-    # STEP 3: GEMINI ANALYSIS
-    # -----------------------------------------------------
-
     print("Triage Agent: analyzing defect...")
 
     model = genai.GenerativeModel(MODEL_NAME)
 
-    response = generate_content_with_retry(
-        model,
-        prompt
-    )
-
-    # -----------------------------------------------------
-    # STEP 4: RETURN RESULT
-    # -----------------------------------------------------
+    response = generate_content_with_retry(model, prompt)
 
     return {
         "bug_description": bug_description,
-        "historical_bugs": historical_bugs,
+        "historical_bugs": [],
         "triage": response.text
     }
+
