@@ -1,106 +1,107 @@
 # AI Defect Analysis System
 
-A RAG-powered multi-agent system for analyzing software defect reports, identifying similar historical issues, examining error logs, investigating potential root causes, and suggesting remediation steps.
+A RAG-powered multi-agent system for intelligent software defect analysis, historical issue retrieval, error log investigation, root cause analysis, and remediation suggestions.
 
 ## Table of Contents
 
-- [About the Project](#about-the-project)
+- [Overview](#overview)
 - [Features](#features)
 - [System Architecture](#system-architecture)
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
-- [RAG Knowledge Base Setup](#rag-knowledge-base-setup)
+- [Building the Sample RAG Knowledge Base](#building-the-sample-rag-knowledge-base)
 - [Running the Application](#running-the-application)
-- [Testing](#testing)
+- [Running Tests](#running-tests)
 - [Limitations](#limitations)
 - [License](#license)
 
-## About the Project
+## Overview
 
-The AI Defect Analysis System uses Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), and a sequential multi-agent architecture to assist with software defect investigation.
+The AI Defect Analysis System uses Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), and a sequential multi-agent architecture to assist in software defect investigation.
 
-The system processes submitted defect information and coordinates five specialized agents. Each agent handles a specific stage of the investigation, from initial triage to remediation suggestions.
+The system processes defect reports through five specialized agents. Each agent performs a specific stage of the investigation, from initial defect triage to remediation suggestions.
 
-Historical defect retrieval is handled by the Duplicate Detection Agent using a ChromaDB vector database and sentence-transformer embeddings.
+Historical defect retrieval is performed by the Duplicate Detection Agent using ChromaDB and sentence-transformer embeddings.
 
-The application uses Google Gemini for LLM-based analysis and Streamlit for its user interface.
+The application uses Google Gemini for LLM-based analysis and Streamlit for the user interface.
 
 ## Features
 
-- **Automated Defect Triage:** Analyzes submitted bug reports and classifies defect information, including severity and priority.
+- **Automated Defect Triage:** Analyzes submitted defect reports and performs initial defect classification.
 - **Duplicate Detection:** Retrieves semantically similar historical defect records using vector search.
-- **Error Log Analysis:** Examines error logs, exceptions, and stack traces to identify relevant technical evidence.
-- **Root Cause Investigation:** Uses information from previous analysis stages to investigate potential causes.
+- **Error Log Analysis:** Examines error logs, exceptions, and stack traces.
+- **Root Cause Investigation:** Uses available defect information and previous analysis results to investigate potential causes.
 - **Remediation Suggestions:** Generates suggested corrective actions and testing considerations.
-- **RAG-Based Knowledge Retrieval:** Uses historical defect information to provide relevant context during duplicate detection.
-- **Sequential Agent Orchestration:** Coordinates five specialized agents through a centralized orchestrator.
-- **Execution Monitoring:** Records agent execution times and includes Gemini API timing and retry logging.
+- **RAG-Based Retrieval:** Uses historical defect records to provide additional context during duplicate detection.
+- **Multi-Agent Orchestration:** Coordinates five specialized agents through a centralized orchestrator.
+- **Performance Monitoring:** Records agent execution times and includes Gemini API timing and retry logging.
 
 ## System Architecture
 
-The system follows a sequential five-agent workflow.
+The system follows a sequential five-agent workflow coordinated by a centralized orchestrator.
 
 ```text
-              Defect Report Submission
-                         |
-                         v
-                +------------------+
-                |   Triage Agent   |
-                +------------------+
-                         |
-                         v
-              +----------------------+
-              | Duplicate Detection  |
-              |       Agent          |
-              |                      |
-              |  ChromaDB Retrieval  |
-              +----------------------+
-                         |
-                         v
-                +------------------+
-                |  Log Analysis    |
-                |      Agent       |
-                +------------------+
-                         |
-                         v
-                +------------------+
-                |   Root Cause     |
-                |      Agent       |
-                +------------------+
-                         |
-                         v
-                +------------------+
-                |  Remediation     |
-                |      Agent       |
-                +------------------+
-                         |
-                         v
-                 Analysis Results
+                 Defect Report
+                      |
+                      v
+              +---------------+
+              | Triage Agent  |
+              +---------------+
+                      |
+                      v
+          +------------------------+
+          | Duplicate Detection    |
+          | Agent                  |
+          |                        |
+          | ChromaDB Vector Search |
+          +------------------------+
+                      |
+                      v
+              +---------------+
+              | Log Analysis  |
+              | Agent         |
+              +---------------+
+                      |
+                      v
+              +---------------+
+              | Root Cause    |
+              | Agent         |
+              +---------------+
+                      |
+                      v
+              +---------------+
+              | Remediation   |
+              | Agent         |
+              +---------------+
+                      |
+                      v
+               Analysis Results
 ```
 
 ### Agent Responsibilities
 
 | Agent | Responsibility |
 |---|---|
-| Triage Agent | Analyzes the defect report and performs initial classification. |
+| Triage Agent | Performs initial defect analysis and classification. |
 | Duplicate Detection Agent | Retrieves and evaluates similar historical defects using RAG. |
 | Log Analysis Agent | Examines error logs, exceptions, and stack traces. |
-| Root Cause Agent | Investigates potential root causes using available analysis results. |
-| Remediation Agent | Suggests corrective actions and testing considerations. |
+| Root Cause Agent | Investigates potential causes using available analysis results. |
+| Remediation Agent | Generates suggested corrective actions and testing considerations. |
 
-The `agent_orchestrator.py` module coordinates the execution of these agents in sequence.
+The `agents/agent_orchestrator.py` module coordinates the execution of the five agents.
 
 ## Technology Stack
 
-| Component | Technology |
+| Category | Technology |
 |---|---|
 | Programming Language | Python |
-| LLM | Google Gemini (`gemini-3.5-flash-lite`) |
+| Large Language Model | Google Gemini |
 | Agent Architecture | Sequential Multi-Agent Workflow |
-| Retrieval Framework | Retrieval-Augmented Generation (RAG) |
+| Retrieval Approach | Retrieval-Augmented Generation (RAG) |
 | Vector Database | ChromaDB |
-| Embedding Model | Sentence Transformers (`all-MiniLM-L6-v2`) |
+| Embedding Model | Sentence Transformers |
+| Embedding Model Identifier | `all-MiniLM-L6-v2` |
 | Web Application | Streamlit |
 | Data Processing | Pandas, NumPy |
 | Configuration | python-dotenv |
@@ -125,10 +126,10 @@ AI-Defect-Analysis-System/
 ├── data/
 │   ├── historical/
 │   │   └── sample_historical_bugs.csv
-│   ├── submissions/
-│   └── vector_db/
+│   └── submissions/
 │
 ├── docs/
+│   ├── AI-DEFECT-ANALYSIS-SYSTEM.docx
 │   ├── dataset_sources.md
 │   └── System Architecture.png
 │
@@ -136,12 +137,25 @@ AI-Defect-Analysis-System/
 │   ├── rag/
 │   │   ├── context_builder.py
 │   │   └── retriever.py
+│   ├── balanced_semantic_search.py
+│   ├── build_balanced_vector_database.py
+│   ├── build_vector_database.py
 │   ├── clean_dataset.py
 │   ├── combine_datasets.py
-│   ├── create_balanced_dataset.py
 │   ├── create_balanced_chunks.py
+│   ├── create_balanced_dataset.py
+│   ├── create_chunks.py
 │   ├── generate_balanced_embeddings.py
-│   └── build_balanced_vector_database.py
+│   ├── generate_embeddings.py
+│   ├── inspect_chunks.py
+│   ├── inspect_dataset.py
+│   ├── inspect_eclipse.py
+│   ├── inspect_mozilla.py
+│   ├── inspect_real_dataset.py
+│   ├── semantic_search.py
+│   ├── standardize_apache.py
+│   ├── standardize_eclipse.py
+│   └── standardize_mozilla.py
 │
 ├── llm/
 │   ├── defect_analyzer.py
@@ -150,15 +164,22 @@ AI-Defect-Analysis-System/
 │
 ├── tests/
 │   ├── test_agent_orchestrator.py
-│   ├── test_triage_agent.py
+│   ├── test_defect_analyzer.py
 │   ├── test_duplicate_detection.py
-│   ├── test_log_analysis_stacktrace.py
 │   ├── test_log_analysis_no_logs.py
-│   ├── test_root_cause_agent.py
+│   ├── test_log_analysis_stacktrace.py
+│   ├── test_rag_retrieval.py
 │   ├── test_remediation_agent.py
-│   └── test_rag_retrieval.py
+│   ├── test_root_cause_agent.py
+│   └── test_triage_agent.py
+│
+├── Project Management/
+│   ├── Agile_Template_v0.1.xls
+│   ├── Defect_Tracker Template_v0.1.xlsx
+│   └── Unit_Test_Plan_v0.1.xlsx
 │
 ├── build_sample_rag.py
+├── sample_bug.log
 ├── requirements.txt
 ├── .gitignore
 ├── LICENSE
@@ -169,9 +190,9 @@ AI-Defect-Analysis-System/
 
 ### Prerequisites
 
-- Python installed on your system.
-- A Google Gemini API key.
-- Git.
+- Python
+- Git
+- Google Gemini API key
 
 ### 1. Clone the Repository
 
@@ -207,82 +228,76 @@ pip install -r requirements.txt
 
 Create a `.env` file in the project root directory.
 
-Add your Google Gemini API key:
-
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Replace the placeholder with your actual API key. Do not commit the `.env` file to GitHub.
+Replace the placeholder with your actual Gemini API key.
 
-## RAG Knowledge Base Setup
+**Important:** Do not commit your `.env` file or expose your API key publicly.
 
-The project uses ChromaDB to store historical defect embeddings.
+## Building the Sample RAG Knowledge Base
 
-The retrieval pipeline uses:
-
-- **Embedding Model:** `all-MiniLM-L6-v2`
-- **Embedding Dimensions:** 384
-- **Vector Database:** ChromaDB
-- **Collection:** `historical_defects_balanced`
-
-The repository includes a small sample historical defect dataset at:
+The project includes a small sample historical defect dataset:
 
 ```text
 data/historical/sample_historical_bugs.csv
 ```
 
-The larger historical datasets, generated embeddings, and complete persistent vector database are not included in the repository.
+The sample RAG builder uses:
 
-To build the balanced vector database, the required processed embedding file must first be prepared:
+- **Embedding Model:** `all-MiniLM-L6-v2`
+- **Vector Database:** ChromaDB
+- **Collection Name:** `historical_defects_balanced`
+- **Embedding Dimensions:** 384
+
+Run the sample database builder from the project root:
+
+```bash
+python build_sample_rag.py
+```
+
+The script loads the sample CSV, generates embeddings, and creates a persistent ChromaDB collection in:
 
 ```text
-data/processed/embeddings/balanced_bug_embeddings.jsonl
+data/vector_db/
 ```
 
-Then run the database builder from the project root.
+**Important:** The script deletes and recreates the existing `historical_defects_balanced` collection before inserting the sample records. Do not run it if you need to preserve an existing populated collection.
 
-**Windows PowerShell:**
+The repository does not include the complete historical datasets, generated embeddings, or the persistent vector database. Additional dataset preparation and embedding generation are required to build the larger knowledge base.
 
-```powershell
-$env:PYTHONPATH="."
-python knowledge_base/build_balanced_vector_database.py
-```
-
-Refer to `docs/dataset_sources.md` for information about the historical dataset sources.
+For dataset source information, see [`docs/dataset_sources.md`](docs/dataset_sources.md).
 
 ## Running the Application
 
-From the project root directory, run:
+From the project root, execute:
 
 ```bash
 python -m streamlit run app/streamlit_app.py
 ```
 
-Streamlit will provide a local URL, typically:
+Open the local URL displayed in the terminal. The default Streamlit address is:
 
 ```text
 http://localhost:8501
 ```
 
-Open the URL in your browser to access the application.
+## Running Tests
 
-## Testing
+The project includes individual test scripts for the agents, orchestrator, defect analyzer, and RAG retrieval.
 
-The project contains individual test scripts for the agents and RAG retrieval.
-
-Run tests from the project root directory.
-
-**Windows PowerShell:**
+From the project root, run:
 
 ```powershell
 $env:PYTHONPATH="."
 ```
 
-Run the individual tests:
+Execute individual tests:
 
 ```bash
 python tests/test_agent_orchestrator.py
+python tests/test_defect_analyzer.py
 python tests/test_triage_agent.py
 python tests/test_duplicate_detection.py
 python tests/test_log_analysis_stacktrace.py
@@ -294,11 +309,11 @@ python tests/test_rag_retrieval.py
 
 ## Limitations
 
-- The repository contains a sample historical defect dataset rather than the complete historical dataset.
-- The full RAG knowledge base requires separate dataset preparation, embedding generation, and vector database setup.
-- Analysis results and remediation suggestions depend on the submitted defect information, retrieved historical context, and LLM responses.
-- Gemini API access and usage are subject to Google's API availability, rate limits, and quota restrictions.
+- The repository includes a sample historical defect dataset, not the complete historical dataset.
+- The larger RAG knowledge base requires separate dataset preparation, embedding generation, and vector database construction.
+- Analysis results depend on the quality of submitted defect information, available historical context, and LLM responses.
+- Gemini API availability, quotas, and rate limits may affect execution.
 
 ## License
 
-This project is distributed under the license specified in the [LICENSE](LICENSE) file.
+See the [LICENSE](LICENSE) file for licensing information.
